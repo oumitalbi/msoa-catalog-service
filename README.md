@@ -64,6 +64,38 @@ Pour observer les événements :
 kafka-console-consumer --bootstrap-server localhost:9092 --topic catalog-events --from-beginning --property print.key=true --property key.separator=:
 ```
 
+## Service Registry
+
+Au démarrage, Catalog enregistre le service logique `products-service` auprès de l'API Gateway avec un `POST /registry/register`. L'enregistrement se fait dans un thread séparé ; une gateway indisponible ne bloque donc pas l'API. Après cinq tentatives espacées de trois secondes, l'enregistrement est abandonné et journalisé.
+
+Les propriétés sont configurables dans `application.properties` et surchargeables par variables d'environnement :
+
+| Propriété | Valeur par défaut | Variable d'environnement |
+|---|---|---|
+| `catalog.registry.enabled` | `true` | `CATALOG_REGISTRY_ENABLED` |
+| `catalog.registry.gateway-url` | `http://127.0.0.1:8080` | `CATALOG_REGISTRY_GATEWAY_URL` |
+| `catalog.registry.service-name` | `products-service` | `CATALOG_REGISTRY_SERVICE_NAME` |
+| `catalog.registry.service-address` | `http://127.0.0.1:${server.port}` | `CATALOG_REGISTRY_SERVICE_ADDRESS` |
+
+Par exemple, pour lancer Catalog sur le port `9192`, l'adresse enregistrée devient automatiquement `http://127.0.0.1:9192` :
+
+```shell
+./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=9192
+```
+
+Pour enregistrer une URL publique ngrok à la place, surchargez l'adresse :
+
+```shell
+CATALOG_REGISTRY_SERVICE_ADDRESS=https://example.ngrok-free.app ./mvnw spring-boot:run
+```
+
+Sous PowerShell :
+
+```powershell
+$env:CATALOG_REGISTRY_SERVICE_ADDRESS = "https://example.ngrok-free.app"
+.\mvnw.cmd spring-boot:run
+```
+
 ## Images des produits
 
 Le champ `image` de chaque produit contient l'URL externe de son image. Le fichier `update-images.sql` met à jour ces URLs pour les six produits.

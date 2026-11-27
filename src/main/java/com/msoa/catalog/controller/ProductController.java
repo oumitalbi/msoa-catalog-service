@@ -20,7 +20,7 @@ public class ProductController {
         this.catalogEventPublisher = catalogEventPublisher;
     }
 
-    @GetMapping("/products")
+@GetMapping({"/products", "/products/"})
     public List<Product> findAll() {
         return productRepository.findAll();
     }

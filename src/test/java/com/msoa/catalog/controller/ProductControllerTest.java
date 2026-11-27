@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-@SpringBootTest
+@SpringBootTest(properties = "catalog.registry.enabled=false")
 @AutoConfigureMockMvc
 class ProductControllerTest {
 

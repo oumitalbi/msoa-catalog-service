@@ -238,3 +238,13 @@ The broker must be available at `localhost:9092` and the topic must exist. Publi
 - `price` is serialized as a decimal number (`8499.0`), which is the same value as `8499` for JSON consumers.
 - Unknown routes or unsupported HTTP methods (e.g. `POST /products`) are caught by the global exception handler and may return `500` instead of `404` / `405`.
 - The service does not verify any JWT: the endpoints are public and read-only.
+
+## 10. Service registration
+
+When Catalog starts, it asynchronously registers itself with the API Gateway using `POST /registry/register`. The logical service name is `products-service`; the JSON request body contains `name` and `address`, for example:
+
+```json
+{"name":"products-service","address":"http://127.0.0.1:8082"}
+```
+
+The gateway URL defaults to `http://127.0.0.1:8080`. Registration configuration is defined by `catalog.registry.enabled`, `catalog.registry.gateway-url`, `catalog.registry.service-name`, and `catalog.registry.service-address` in `application.properties`; each can be overridden with the corresponding `CATALOG_REGISTRY_*` environment variable. The default service address follows `server.port`, and registration failures do not prevent Catalog from starting or serving requests.
